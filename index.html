@@ -131,4 +131,17 @@ function clearStudyData(){if(confirm("Delete all your notes, timetable and progr
 init();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
-</body></html>
+<div id="ai-tutor" style="padding:15px;background:#eef4ff;border-radius:12px;margin:15px;">
+  <h2>🤖 Taslima Smart AI Tutor</h2>
+  <p>Ask your AI tutor any school question.</p>
+  <input id="ai-question" placeholder="Ask a question..." style="width:90%;padding:12px;">
+  <button onclick="askTutor()">Ask AI</button>
+  <div id="ai-answer" style="padding:12px;"></div>
+</div>
+
+<script>
+async function askTutor() {
+  document.getElementById("ai-answer").innerText =
+    "AI connection will be activated after secure API setup.";
+}
+</script>
