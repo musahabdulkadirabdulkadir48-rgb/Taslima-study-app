@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b35a5">
+<title>Taslima Study App</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--purple:#5b35a5;--light:#f5f1fc;--ink:#242033;--muted:#6e687c;--line:#e7e1f0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#faf9fc;color:var(--ink)}
+header{background:var(--purple);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9;font-size:14px}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #21133b0a}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8d1e4;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button{border:0;background:var(--purple);color:white;padding:11px 15px;border-radius:10px;font:600 14px system-ui;cursor:pointer;margin:5px 5px 0 0}
+button.secondary{background:var(--light);color:var(--purple);border:1px solid #e2d9f2}
+button.danger{background:#a93445}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.subject{background:var(--light);border:1px solid #e5dcf3;color:var(--purple);padding:14px 10px;border-radius:12px;text-align:left;font-weight:700}
+.small{font-size:12px;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{border-top:1px solid var(--line);padding:10px 0}.note p{white-space:pre-wrap;margin:6px 0}
+#lock{max-width:420px;margin:9vh auto;padding:18px}
+#app{padding-bottom:40px}.pill{display:inline-block;background:var(--light);color:var(--purple);padding:4px 9px;border-radius:20px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header><h1>📚 Taslima Study App</h1><p>Your private space to learn, practise and revise.</p></header>
+
+<section id="lock" class="card">
+  <h2 id="lockTitle">Set your private access</h2>
+  <p class="small" id="lockHelp">Create a password and a 4-digit PIN. You will use both to open this app on this device.</p>
+  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+  <label for="pin">4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits">
+  <button id="unlockBtn" onclick="unlock()">Continue</button>
+  <p class="small">Access details are stored in this browser on this device. This is a basic personal-use lock, not high-security encryption.</p>
+  <p id="lockMsg" role="status"></p>
+</section>
+
+<main id="app" class="hidden">
+  <div class="row">
+    <span class="pill">Personal study space</span>
+    <button class="secondary" onclick="lockApp()">Lock app</button>
+  </div>
+  <section class="card">
+    <h2>Welcome back!</h2>
+    <p>Choose a subject or use your study tools below.</p>
+    <div class="grid" id="subjects"></div>
+  </section>
+  <section class="card">
+    <h2 id="subjectTitle">Study tools</h2>
+    <p class="small" id="subjectHint">Choose a subject above to start.</p>
+    <div class="row">
+      <button onclick="showNotes()">My notes</button>
+      <button class="secondary" onclick="showQuiz()">Quick quiz</button>
+    </div>
+    <div id="studyArea"></div>
+  </section>
+  <section class="card">
+    <h2>My study timetable</h2>
+    <label for="studyDay">Day</label><select id="studyDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+    <label for="studyTask">What will you study?</label><input id="studyTask" placeholder="e.g. Science — acids and bases">
+    <label for="studyTime">Time</label><input id="studyTime" type="time">
+    <button onclick="addTimetable()">Add to timetable</button>
+    <div id="timetable"></div>
+  </section>
+  <section class="card">
+    <h2>My progress</h2>
+    <p id="progressText">Quizzes completed: 0</p>
+    <p class="small">Your notes, timetable and quiz count are saved in this browser on this device.</p>
+    <button class="danger" onclick="clearStudyData()">Clear my study data</button>
+  </section>
+</main>
+<footer>Keep learning, one topic at a time.</footer>
+
+<script>
+const subjects=["Science","Mathematics","English","Social Studies","RME","Islamic Studies","BECE Revision","SHS Preparation"];
+let currentSubject="Science";
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function init(){
+  const has=localStorage.getItem("ts_hash");
+  $("lockTitle").textContent=has?"Unlock your study app":"Set your private access";
+  $("lockHelp").textContent=has?"Enter your password and 4-digit PIN.":"Create a password and a 4-digit PIN. You will use both to open this app on this device.";
+  $("unlockBtn").textContent=has?"Unlock":"Create lock";
+}
+async function digest(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function unlock(){
+ const p=$("password").value, pin=$("pin").value;
+ if(p.length<6){$("lockMsg").textContent="Use a password with at least 6 characters.";return}
+ if(!/^\d{4}$/.test(pin)){$("lockMsg").textContent="Your PIN must contain exactly 4 digits.";return}
+ const hash=await digest(p+"|"+pin+"|taslima-study-app");
+ if(!localStorage.getItem("ts_hash")){localStorage.setItem("ts_hash",hash);openApp()}
+ else if(hash===localStorage.getItem("ts_hash"))openApp();
+ else $("lockMsg").textContent="That password or PIN is not correct. Try again.";
+}
+function openApp(){$("lock").classList.add("hidden");$("app").classList.remove("hidden");$("password").value="";$("pin").value="";renderSubjects();renderTimetable();updateProgress()}
+function lockApp(){$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockMsg").textContent="";init()}
+function renderSubjects(){$("subjects").innerHTML="";subjects.forEach(s=>{let b=document.createElement("button");b.className="subject";b.textContent=s;b.onclick=()=>{currentSubject=s;$("subjectTitle").textContent=s;$("subjectHint").textContent="Save notes or practise a quick question for "+s+".";showNotes()};$("subjects").appendChild(b)})}
+function showNotes(){
+ const notes=get("ts_notes",{}), key=currentSubject;
+ $("studyArea").innerHTML=`<h3>${key} notes</h3><label for="noteText">Write or revise your notes</label><textarea id="noteText" placeholder="Type your lesson notes here..."></textarea><button onclick="saveNote()">Save note</button><div id="notesList"></div>`;
+ renderNotes();
+}
+function saveNote(){let t=$("noteText").value.trim();if(!t)return;let n=get("ts_notes",{});n[currentSubject]=n[currentSubject]||[];n[currentSubject].unshift({text:t,date:new Date().toLocaleDateString()});put("ts_notes",n);$("noteText").value="";renderNotes()}
+function renderNotes(){let n=get("ts_notes",{})[currentSubject]||[];$("notesList").innerHTML=n.length?n.map((x,i)=>`<div class="note"><span class="small">${x.date}</span><p></p><button class="secondary" onclick="deleteNote(${i})">Delete</button></div>`).join(""):"<p class='small'>No saved notes for this subject yet.</p>";[...$("notesList").querySelectorAll(".note p")].forEach((p,i)=>p.textContent=n[i].text)}
+function deleteNote(i){let n=get("ts_notes",{});n[currentSubject].splice(i,1);put("ts_notes",n);renderNotes()}
+const quizBank={
+ "Science":[["What is neutralisation?","A reaction between an acid and a base","Evaporation","Freezing","A"],
+ ["Which organ pumps blood around the body?","Lungs","Heart","Kidney","B"]],
+ "Mathematics":[["What is 12 × 8?","86","96","108","B"],["What is half of 50?","20","25","30","B"]],
+ "English":[["Which word is a noun?","Quickly","Happiness","Beautiful","B"],["Choose the correct plural of 'child'.","Childs","Childes","Children","C"]],
+ "Social Studies":[["Which is a responsibility of a citizen?","Obeying the laws","Destroying public property","Ignoring rules","A"]],
+ "RME":[["What does honesty mean?","Telling the truth","Taking what is not yours","Cheating","A"]],
+ "Islamic Studies":[["What is the holy book of Islam?","Bible","Qur'an","Torah","B"]],
+ "BECE Revision":[["What should you do when revising?","Practise questions","Avoid reading","Skip corrections","A"]],
+ "SHS Preparation":[["What helps a student prepare for SHS?","Good study habits","Never asking questions","Avoiding timetables","A"]]
+};
+function showQuiz(){let q=(quizBank[currentSubject]||quizBank["BECE Revision"]);let item=q[Math.floor(Math.random()*q.length)];$("studyArea").innerHTML=`<h3>Quick quiz: ${currentSubject}</h3><p>${item[0]}</p><div id="answers"></div><p id="quizResult" role="status"></p>`;["A","B","C"].forEach((v,i)=>{let b=document.createElement("button");b.className="secondary";b.textContent=item[i+1];b.onclick=()=>{let ok=v===item[4];$("quizResult").textContent=ok?"Correct! Well done.":"Not quite. The correct answer is "+item[4]+". Read the topic and try again.";if(ok){put("ts_quizzes",get("ts_quizzes",0)+1);updateProgress()}};$("answers").appendChild(b)})}
+function addTimetable(){let task=$("studyTask").value.trim(),time=$("studyTime").value,day=$("studyDay").value;if(!task||!time){alert("Enter a study task and time.");return}let a=get("ts_timetable",[]);a.push({day,time,task});put("ts_timetable",a);$("studyTask").value="";renderTimetable()}
+function renderTimetable(){let a=get("ts_timetable",[]);$("timetable").innerHTML=a.length?a.map((x,i)=>`<div class="note"><b>${x.day} · ${x.time}</b><p></p><button class="secondary" onclick="removeTask(${i})">Remove</button></div>`).join(""):"<p class='small'>Your timetable is empty.</p>";[...$("timetable").querySelectorAll(".note p")].forEach((p,i)=>p.textContent=a[i].task)}
+function removeTask(i){let a=get("ts_timetable",[]);a.splice(i,1);put("ts_timetable",a);renderTimetable()}
+function updateProgress(){$("progressText").textContent="Quizzes completed correctly: "+get("ts_quizzes",0)}
+function clearStudyData(){if(confirm("Delete all your notes, timetable and progress on this device? This cannot be undone.")){["ts_notes","ts_timetable","ts_quizzes"].forEach(k=>localStorage.removeItem(k));renderTimetable();updateProgress();showNotes()}}
+init();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
