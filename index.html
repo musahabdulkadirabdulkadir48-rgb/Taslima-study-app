@@ -141,7 +141,38 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigato
 
 <script>
 async function askTutor() {
-  document.getElementById("ai-answer").innerText =
-    "AI connection will be activated after secure API setup.";
+  const question = document.getElementById("ai-question").value.trim();
+  const answer = document.getElementById("ai-answer");
+
+  if (!question) {
+    answer.innerText = "Please enter a question.";
+    return;
+  }
+
+  answer.innerText = "Taslima AI Tutor is thinking...";
+
+  try {
+    const response = await fetch(
+      "https://taslimasmarttotur.musahabdulkadirabdulkadir48.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: question })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI connection failed");
+    }
+
+    answer.innerText = data.reply || "No answer received.";
+
+  } catch (error) {
+    answer.innerText = "Connection error: " + error.message;
+  }
 }
-</script>
+  
