@@ -1,0 +1,13 @@
+
+{
+  "id": "/Taslima-study-app/",
+  "name": "Taslima Study App",
+  "short_name": "Taslima Study",
+  "description": "A learning app for students to study school subjects, practise quizzes, save notes and prepare for BECE and SHS.",
+  "start_url": "/Taslima-study-app/",
+  "scope": "/Taslima-study-app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf9fc",
+  "theme_color": "#5b35a5"
+}
