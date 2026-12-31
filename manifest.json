@@ -1,5 +1,7 @@
 
 {
+ 
+{
   "id": "/Taslima-study-app/",
   "name": "Taslima Study App",
   "short_name": "Taslima Study",
@@ -8,6 +10,19 @@
   "scope": "/Taslima-study-app/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#faf9fc",
-  "theme_color": "#5b35a5"
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/Taslima-study-app/launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Taslima-study-app/launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
+
