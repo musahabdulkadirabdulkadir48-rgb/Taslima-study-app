@@ -1,28 +1,24 @@
 
 {
- 
-{
   "id": "/Taslima-study-app/",
   "name": "Taslima Study App",
   "short_name": "Taslima Study",
-  "description": "A learning app for students to study school subjects, practise quizzes, save notes and prepare for BECE and SHS.",
+  "description": "A learning app for students.",
   "start_url": "/Taslima-study-app/",
   "scope": "/Taslima-study-app/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/Taslima-study-app/launchericon-192x192.png",
+      "src": "/Taslima-study-app/192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/Taslima-study-app/launchericon-512x512.png",
+      "src": "/Taslima-study-app/512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
   ]
 }
-
