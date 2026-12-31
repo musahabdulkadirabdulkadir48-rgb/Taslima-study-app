@@ -175,4 +175,64 @@ async function askTutor() {
     answer.innerText = "Connection error: " + error.message;
   }
 }
+  const studyNotes = {
+  Mathematics: [
+    "Numbers: Learn natural numbers, integers, fractions and decimals.",
+    "Algebra: Simplify expressions and solve equations.",
+    "Geometry: Study angles, triangles, circles and shapes.",
+    "Mensuration: Learn perimeter, area and volume.",
+    "Statistics: Study mean, median, mode and probability."
+  ],
+  Science: [
+    "Living things: Study cells, nutrition and reproduction.",
+    "Human body: Learn the digestive, respiratory and circulatory systems.",
+    "Matter: Study solids, liquids and gases.",
+    "Chemistry: Learn elements, compounds, acids and bases.",
+    "Energy: Study heat, light, sound and electricity."
+  ],
+  English: [
+    "Grammar: Learn nouns, verbs, adjectives and adverbs.",
+    "Tenses: Study present, past and future tenses.",
+    "Comprehension: Read passages and answer questions.",
+    "Composition: Practise letters, stories and essays.",
+    "Vocabulary: Learn new words and their meanings."
+  ],
+  "Social Studies": [
+    "Study Ghana's history and independence.",
+    "Learn about democracy and good citizenship.",
+    "Study environmental management.",
+    "Learn about population and migration.",
+    "Understand national development."
+  ],
+  RME: [
+    "Study the importance of religion.",
+    "Learn about moral values.",
+    "Study prayer and worship.",
+    "Learn about religious festivals.",
+    "Understand respect and responsibility."
+  ],
+  "Computing": [
+    "Learn computer hardware and software.",
+    "Study internet safety.",
+    "Learn about word processing.",
+    "Understand computer networks.",
+    "Study digital communication."
+  ],
+  "Creative Arts": [
+    "Study elements and principles of art.",
+    "Learn drawing and painting.",
+    "Study music and dance.",
+    "Learn about Ghanaian crafts.",
+    "Understand drama and performance."
+  ],
+  "Career Technology": [
+    "Study food and nutrition.",
+    "Learn safety and hygiene.",
+    "Study materials and tools.",
+    "Learn basic design and production.",
+    "Understand entrepreneurship."
+  ]
+};
+
+localStorage.setItem("taslimaStudyNotes", JSON.stringify(studyNotes));
   
